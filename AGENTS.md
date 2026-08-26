@@ -1,108 +1,53 @@
-# NWSL Fantasy Platform - Codex operating guide
+# NWSL Fantasy Platform agent guide
 
-## Source of truth
+## Start here
 
-- Canonical checkout: `/Users/zsoskin/NWSL/nwsl-fantasy-platform-main`
-- GitHub repository: `zachringnight/nwsl-fantasy-platform`
-- Default branch: `main`
-- Workspace router: `/Users/zsoskin/NWSL/README.md`
+The user request is the active task. Read this file and `docs/CURRENT.md`. Do not load dated plans, session handoffs, model reports, or broad documentation indexes unless the task names one specific document.
 
-This repository contains both the Next.js fantasy product and the Python model
-lab. Do not create another permanent NWSL clone or a `next` directory. Use a
-short-lived branch for normal work. Use a linked worktree only when branch
-isolation is necessary, and preserve or merge its unique work before removal.
+Inspect `git status --short` before editing and preserve unrelated work.
 
-At the start of every task:
+## Repository and model boundaries
 
-1. Resolve the checkout with `pwd -P`.
-2. Run `bash scripts/check-codex-project.sh`.
-3. Inspect `git status --short` and preserve unrelated user changes.
-4. Read the closest README or current plan for the surface being changed.
+- The repository contains the Next.js fantasy product and the standalone Python model under `nwsl-model/`.
+- Run Python model commands from `nwsl-model/`, never the repository root.
+- Never delete `nwsl-model/data/raw/matches.csv` or run `scripts/train.py --build-dataset` without an explicit recovery task. Those actions can orphan odds keyed to ESPN match IDs.
+- Filter odds by `source_type` before interpreting timestamps.
+- Official picks fail closed. Missing fresh odds, failed gates, or unavailable inputs produce no accepted bet.
+- Do not change frozen policies, thresholds, source contracts, promotion state, or stake controls without Zach's explicit approval.
+- Secrets stay in environment variables. Never print, commit, or paste their values into docs or handoffs.
+- Do not merge, deploy, publish, send messages, or mutate production data unless the current request explicitly authorizes it.
 
-## Repository map
+## Work and review flow
 
-| Path | Role |
-|---|---|
-| `src/`, `scripts/`, `prisma/` | Next.js product, jobs, and database schema |
-| `nwsl-model/` | Standalone Python model, data, tests, and publishing scripts |
-| `docs/` | Product and technical reference |
-| `plans/` | Dated implementation and evidence plans |
-| `nwsl-model/data/evidence/` | Checksummed retained model/run evidence |
+1. Start from current `main` on one branch for the coherent objective.
+2. Use targeted tests while implementing.
+3. Commit coherent changes and maintain one draft PR. Avoid serial checkpoint commits and review-only PRs.
+4. Use a `preview-*` branch only when a Vercel browser preview is needed.
+5. Prefer squash merge after checks and conversations are complete.
 
-`CLAUDE.md` remains useful shared repository guidance. Do not edit it as part
-of Codex setup work unless Zach explicitly asks.
+## Verification
 
-## Toolchains and commands
-
-The web application requires Node 24 and pnpm 11. The system default Node may
-be newer, so prefer:
+For the web application:
 
 ```bash
-export PATH="/opt/homebrew/opt/node@24/bin:$PATH"
+pnpm lint
 pnpm typecheck
 pnpm test
-pnpm build
 ```
 
-Run Python commands only from `nwsl-model/`; its imports and data paths are
-working-directory relative:
+For the Python model:
 
 ```bash
 cd nwsl-model
-uv sync --extra dev
 uv run pytest -q --ignore=tests/test_models.py --ignore=tests/test_pipeline_smoke.py
-uv run pytest
 uv run ruff check .
 ```
 
-Use targeted checks while implementing. Before a pull request, run the checks
-appropriate to every changed surface. Treat local checks, GitHub CI, merge,
-deployment, and production readback as separate gates.
+Run the broader model suite or production build when the changed scope requires it. Documentation-only changes require `git diff --check`.
 
-## Model and data safety
+## Current routing
 
-- Never delete `nwsl-model/data/raw/matches.csv`.
-- Never run `scripts/train.py --build-dataset`.
-- Run model commands from `nwsl-model/`, never from the repository root.
-- Filter odds by `source_type` before interpreting timestamps: `open`,
-  `current`, and `close` have different meanings.
-- General SPI-lite predictions and the frozen totals policy are separate lanes.
-- Do not change the frozen policy, thresholds, stake controls, source contract,
-  or promotion state without Zach's explicit approval.
-- Frozen-policy evidence is exact fresh paired DraftKings totals only. FOX is
-  context-only and API-Football is shadow-only. Never infer or substitute a
-  missing price.
-- A valid no-bet is a healthy result.
-- For matchday execution, use only:
-
-  ```bash
-  cd nwsl-model
-  bash scripts/run_matchday_refresh_if_scheduled.sh
-  ```
-
-  A no-match exit is a successful no-run. Do not invoke provider, model, or
-  publishing components separately to bypass the schedule gate.
-- Do not represent a publication as complete without its required success
-  markers and authenticated readback.
-
-The preserved opening-line worktree at
-`/Users/zsoskin/.codex/worktrees/nwsl-opening-line-validation` is rollback
-evidence, not a second active project. Do not modify or retire it unless the
-task specifically covers that evidence and its retirement gate.
-
-## Secrets, communication, and releases
-
-Keep runtime values in gitignored `.env.local` files, environment variables,
-Keychain, or the linked deployment service. Never print or commit tokens,
-keys, OAuth data, database URLs, publishing secrets, or provider payloads that
-contain credentials. `.env.example` is the variable-name contract.
-
-Default to no-send for email, chat, or other outbound communication. Do not
-publish, deploy, merge, or mutate external data unless the current task
-authorizes that action. For release work:
-
-1. Start from current `origin/main`.
-2. Keep generated runtime changes separate from source changes.
-3. Verify locally in proportion to risk.
-4. Push or open a pull request only when authorized.
-5. Confirm CI and production state before claiming either is live.
+- Current task and release routing: `docs/CURRENT.md`
+- Web product: nearest README and current code
+- Model pipeline: `nwsl-model/README.md`
+- Historical plans and handoffs are evidence only

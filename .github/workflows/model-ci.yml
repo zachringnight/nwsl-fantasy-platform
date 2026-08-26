@@ -1,0 +1,37 @@
+name: Model CI
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - "nwsl-model/**"
+      - ".github/workflows/model-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "nwsl-model/**"
+      - ".github/workflows/model-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nwsl-model-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: nwsl-model
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip uv
+      - run: uv sync --extra dev
+      - run: uv run pytest -q --ignore=tests/test_models.py --ignore=tests/test_pipeline_smoke.py
+      - run: uv run ruff check .
