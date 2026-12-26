@@ -46,6 +46,8 @@ predict, slate, season db, web export).
    package may also use provider tokens from `nwsl-model/.env.local`. Use
    `.env.example` as the variable-name contract. Never print, commit, paste
    into instructions, or include secret values in handoffs.
+5. Never reset, push or migrate the live Supabase database unless Zach names it
+   and approves. It holds real leagues, users and drafts.
 
 ## Fail-closed philosophy
 

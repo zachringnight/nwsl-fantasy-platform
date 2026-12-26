@@ -90,6 +90,12 @@ The preserved opening-line worktree at
 evidence, not a second active project. Do not modify or retire it unless the
 task specifically covers that evidence and its retirement gate.
 
+## Live database
+
+Never reset, push or migrate the live Supabase database unless Zach names it
+and approves. This covers `supabase db reset`, `supabase db push`,
+`supabase migration up` and the same actions through a connector.
+
 ## Secrets, communication, and releases
 
 Keep runtime values in gitignored `.env.local` files, environment variables,
